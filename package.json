@@ -1,0 +1,11 @@
+{
+  "name": "codex-mythica",
+  "version": "1.0.0",
+  "description": "Codex Mythica — gamified 60-stage Python learning PWA. True beginner → quant-ready. Genshin/MLBB-inspired progression for Xavier.",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve public -l 3003",
+    "start": "npx serve public"
+  },
+  "license": "UNLICENSED"
+}
