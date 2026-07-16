@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Codex Mythica">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="Codex Mythica — 60-stage Python codex. Climb six tiers. Become the Archon of code.">
+<title>Codex Mythica</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/icons/icon-512.png">
+<style>
+  :root {
+    --bg: #0f172a;
+    --bg2: #1e293b;
+    --bg3: #334155;
+    --accent: #38bdf8;
+    --accent2: #67e8f9;
+    --text: #f1f5f9;
+    --text2: #94a3b8;
+    --green: #10b981;
+    --red: #ef4444;
+    --yellow: #fbbf24;
+    --purple: #a855f7;
+    --code-bg: #0b1220;
+    --border: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { overscroll-behavior-y: contain; }
+  body {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse at 8% -10%, rgba(168,85,247,0.22) 0%, transparent 55%),
+      radial-gradient(ellipse at 100% 0%, rgba(56,189,248,0.18) 0%, transparent 55%),
+      radial-gradient(ellipse at 50% 110%, rgba(103,232,249,0.15) 0%, transparent 60%),
+      linear-gradient(180deg, #0f172a 0%, #1e1b4b 50%, #1a0f2e 100%);
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 16px;
+    min-height: 100vh;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0));
+    line-height: 1.4;
+  }
+  button { font-family: inherit; }
+
+  /* ============== HEADER ============== */
+  .header {
+    background: linear-gradient(135deg, rgba(15,23,42,0.85) 0%, rgba(45,15,55,0.85) 100%);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    color: var(--text); padding: 14px 16px 12px;
+    position: sticky; top: 0; z-index: 100;
+    padding-top: calc(14px + env(safe-area-inset-top, 0));
+  }
+  .header-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .header-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .avatar-badge {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 14px rgba(56,189,248,0.45), inset 0 -2px 0 rgba(0,0,0,0.2);
+    flex-shrink: 0;
+  }
+  .header h1 {
+    font-size: 18px; font-weight: 900; letter-spacing: 0.3px;
+    background: linear-gradient(90deg, #67e8f9, #fde047);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .header .sub { font-size: 11px; color: var(--text2); margin-top: 1px; font-weight: 600; }
+  .stats { display: flex; gap: 6px; flex-shrink: 0; }
+  .stat-pill {
+    background: rgba(56,189,248,0.15);
+    border: 1px solid rgba(56,189,248,0.35);
+    color: #fde047;
+    padding: 5px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .stat-pill.lvl { background: rgba(168,85,247,0.18); border-color: rgba(168,85,247,0.4); color: #d8b4fe; }
+  .stat-pill.streak { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.4); color: #fca5a5; }
+
+  /* ============== SCREENS ============== */
+  .screen { display: none; padding: 16px 14px 24px; max-width: 720px; margin: 0 auto; }
+  .screen.active { display: block; animation: fadeIn .25s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+  /* ============== SHARED ============== */
+  .section-title {
+    font-size: 11px; font-weight: 800; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 1.4px;
+    margin: 8px 4px 10px;
+  }
+  .back-btn {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    color: var(--accent2); border-radius: 10px;
+    padding: 8px 14px; font-size: 14px; font-weight: 700;
+    margin-bottom: 14px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .back-btn:active { transform: translateY(1px); }
+  .btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; border: none;
+    border-radius: 12px; padding: 14px 18px;
+    font-size: 15px; font-weight: 800; cursor: pointer;
+    width: 100%; margin-top: 6px;
+    box-shadow: 0 6px 18px rgba(56,189,248,0.4);
+    letter-spacing: 0.3px;
+  }
+  .btn:active { opacity: 0.92; transform: translateY(1px); }
+  .btn-outline {
+    background: transparent; color: var(--accent2);
+    border: 2px solid var(--accent); box-shadow: none;
+  }
+  .btn-ghost {
+    background: rgba(255,255,255,0.05); color: var(--text2);
+    border: 1px solid var(--border); box-shadow: none;
+  }
+  .btn-danger {
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
+    box-shadow: 0 6px 18px rgba(239,68,68,0.35);
+  }
+
+  /* ============== HOME / DIVISION LADDER ============== */
+  .home-hero {
+    background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(56,189,248,0.18));
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px 18px;
+    margin-bottom: 16px;
+    position: relative; overflow: hidden;
+  }
+  .home-hero::after {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(253,224,71,0.25), transparent 70%);
+    pointer-events: none;
+  }
+  .home-hero h2 { font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+  .home-hero p { font-size: 13px; color: var(--text2); }
+  .home-hero .meta { display: flex; gap: 12px; margin-top: 10px; }
+  .home-hero .meta div { font-size: 12px; color: var(--text2); }
+  .home-hero .meta b { color: var(--accent2); font-weight: 800; font-size: 16px; display: block; }
+
+  .div-card {
+    background: linear-gradient(135deg, rgba(30,41,59,0.85), rgba(15,23,42,0.85));
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--div-color, var(--accent));
+    border-radius: 16px; padding: 14px 14px 12px;
+    margin-bottom: 12px; cursor: pointer;
+    transition: transform .12s, border-color .12s, box-shadow .15s;
+    position: relative; overflow: hidden;
+  }
+  .div-card:active { transform: scale(0.985); }
+  .div-card.locked { opacity: 0.5; cursor: not-allowed; }
+  .div-card.complete { box-shadow: 0 0 0 1px rgba(16,185,129,0.4), 0 6px 24px rgba(16,185,129,0.15); }
+  .div-card-top { display: flex; align-items: center; gap: 12px; }
+  .div-crest {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--div-color, var(--accent)), rgba(255,255,255,0.08));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.4), inset 0 -3px 0 rgba(0,0,0,0.25);
+  }
+  .div-info { flex: 1; min-width: 0; }
+  .div-name { font-size: 16px; font-weight: 900; letter-spacing: 0.2px; }
+  .div-sub { font-size: 12px; color: var(--text2); margin-top: 1px; }
+  .div-coach {
+    font-size: 11.5px; color: var(--text2); margin-top: 4px; font-style: italic;
+    overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .div-coach b { color: var(--div-color, var(--accent2)); font-style: normal; font-weight: 800; }
+  .div-pill {
+    background: rgba(255,255,255,0.06); border-radius: 999px;
+    padding: 4px 10px; font-size: 11px; font-weight: 800; color: var(--text2);
+    flex-shrink: 0;
+  }
+  .div-pill.complete { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .dot-row {
+    display: flex; gap: 4px; margin-top: 12px;
+    justify-content: space-between;
+  }
+  .dot {
+    flex: 1; height: 7px; border-radius: 4px;
+    background: rgba(255,255,255,0.08);
+    transition: background .2s;
+  }
+  .dot.active { background: var(--div-color, var(--accent)); box-shadow: 0 0 8px var(--div-color, var(--accent)); }
+  .dot.done { background: var(--green); }
+  .dot.star3 { background: var(--yellow); box-shadow: 0 0 8px var(--yellow); }
+  .dot.locked { background: rgba(255,255,255,0.05); }
+
+  /* ============== STAGES SCREEN ============== */
+  .stages-hero {
+    background: linear-gradient(135deg, var(--div-color, var(--accent)), rgba(0,0,0,0.4));
+    border-radius: 18px; padding: 18px;
+    margin-bottom: 16px; position: relative; overflow: hidden;
+  }
+  .stages-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 80% 20%, rgba(255,255,255,0.18), transparent 50%);
+    pointer-events: none;
+  }
+  .stages-hero-row { display: flex; align-items: center; gap: 14px; position: relative; }
+  .stages-hero .crest { font-size: 44px; }
+  .stages-hero h2 { font-size: 22px; font-weight: 900; }
+  .stages-hero .coach-line {
+    font-size: 13px; opacity: 0.95; margin-top: 6px; font-style: italic;
+  }
+  .stages-hero .coach-line b { font-style: normal; font-weight: 800; }
+
+  .stage-card {
+    background: rgba(30,41,59,0.7); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 10px;
+    cursor: pointer; display: flex; align-items: center; gap: 12px;
+    transition: transform .12s, border-color .12s;
+  }
+  .stage-card:active { transform: scale(0.985); }
+  .stage-card.locked { opacity: 0.45; cursor: not-allowed; }
+  .stage-card.done { border-color: rgba(16,185,129,0.4); background: linear-gradient(135deg, rgba(16,185,129,0.10), rgba(30,41,59,0.7)); }
+  .stage-card.next { border-color: var(--div-color, var(--accent)); box-shadow: 0 0 0 1px var(--div-color, var(--accent)) inset, 0 4px 16px rgba(56,189,248,0.18); }
+  .stage-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--div-color, var(--accent)), rgba(0,0,0,0.3));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
+  }
+  .stage-card.locked .stage-icon { background: var(--bg3); }
+  .stage-card.done .stage-icon { background: linear-gradient(135deg, var(--green), #34d399); }
+  .stage-meta { flex: 1; min-width: 0; }
+  .stage-title { font-size: 14.5px; font-weight: 800; }
+  .stage-intro { font-size: 12px; color: var(--text2); margin-top: 2px;
+    overflow: hidden; text-overflow: ellipsis; display: -webkit-box;
+    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  }
+  .stage-stars { font-size: 11px; margin-top: 4px; letter-spacing: 1px; }
+  .stage-status { font-size: 18px; flex-shrink: 0; }
+
+  /* ============== STAGE (LESSON) SCREEN ============== */
+  .lesson-hero {
+    background: linear-gradient(135deg, var(--div-color, var(--accent)) 0%, rgba(168,85,247,0.6) 100%);
+    border-radius: 16px; padding: 18px; margin-bottom: 14px;
+    position: relative; overflow: hidden;
+  }
+  .lesson-hero::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 90% 10%, rgba(255,255,255,0.22), transparent 55%);
+    pointer-events: none;
+  }
+  .lesson-hero .badge-row {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+    font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+    opacity: 0.95;
+  }
+  .lesson-hero .badge-row .crest-mini { font-size: 18px; }
+  .lesson-hero h2 { font-size: 22px; font-weight: 900; line-height: 1.2; }
+  .lesson-hero p.intro { font-size: 14px; opacity: 0.95; margin-top: 8px; line-height: 1.45; }
+  .coach-quote {
+    background: rgba(0,0,0,0.25); border-radius: 12px;
+    padding: 10px 12px; margin-top: 12px;
+    font-size: 13px; line-height: 1.45; font-style: italic;
+    border-left: 3px solid rgba(255,255,255,0.5);
+  }
+  .coach-quote b { font-style: normal; font-weight: 800; color: #fde047; }
+
+  .step-card {
+    background: rgba(30,41,59,0.85); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px; margin-bottom: 12px;
+  }
+  .step-label {
+    font-size: 10.5px; font-weight: 800; color: var(--accent2);
+    text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 6px;
+  }
+  .step-card h3 { font-size: 16px; margin-bottom: 8px; font-weight: 800; }
+  .step-card p { line-height: 1.55; color: var(--text); margin-bottom: 6px; font-size: 14px; }
+  .step-card code {
+    background: rgba(0,0,0,0.4); color: #fde047; padding: 1px 6px;
+    border-radius: 4px; font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 13px;
+  }
+
+  pre.code {
+    background: var(--code-bg); color: var(--text);
+    border-radius: 10px; padding: 12px 14px;
+    font-family: 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 13.5px; line-height: 1.55;
+    overflow-x: auto; margin: 8px 0;
+    white-space: pre;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  pre.code .kw { color: #f472b6; font-weight: 600; }
+  pre.code .str { color: #fde047; }
+  pre.code .num { color: #93c5fd; }
+  pre.code .com { color: #64748b; font-style: italic; }
+  pre.code .fn { color: #67e8f9; }
+  pre.code .id { color: var(--text); }
+
+  /* ============== QUIZ ============== */
+  .quiz {
+    background: rgba(15,23,42,0.7); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; margin-bottom: 12px;
+  }
+  .quiz-q { font-size: 15px; font-weight: 800; margin-bottom: 10px; line-height: 1.4; }
+  .quiz-q .q-num { color: var(--accent2); margin-right: 6px; }
+  .quiz-opt {
+    display: block; width: 100%; text-align: left;
+    background: rgba(255,255,255,0.04);
+    border: 2px solid var(--border);
+    color: var(--text); border-radius: 10px;
+    padding: 13px 14px; margin-bottom: 8px;
+    font-size: 14px; cursor: pointer;
+    transition: border-color .12s, background .12s, transform .08s;
+    min-height: 44px;
+  }
+  .quiz-opt:active { transform: scale(0.99); }
+  .quiz-opt.correct { border-color: var(--green); background: rgba(16,185,129,0.18); color: #d1fae5; }
+  .quiz-opt.wrong { border-color: var(--red); background: rgba(239,68,68,0.18); color: #fecaca; }
+  .quiz-opt.locked { pointer-events: none; }
+  .quiz-feedback {
+    font-size: 13px; margin-top: 8px; padding: 10px 12px; border-radius: 8px;
+    line-height: 1.45;
+  }
+  .quiz-feedback.ok { background: rgba(16,185,129,0.15); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+  .quiz-feedback.no { background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3); }
+  .quiz-progress {
+    display: flex; gap: 6px; margin-bottom: 10px;
+  }
+  .quiz-progress .qp {
+    flex: 1; height: 5px; border-radius: 3px;
+    background: rgba(255,255,255,0.08);
+  }
+  .quiz-progress .qp.active { background: var(--accent); }
+  .quiz-progress .qp.ok { background: var(--green); }
+  .quiz-progress .qp.no { background: var(--red); }
+
+  /* ============== COMPLETION ============== */
+  .complete-card {
+    background: linear-gradient(135deg, var(--green), #059669);
+    border-radius: 16px; padding: 20px;
+    margin: 14px 0 8px; text-align: center;
+    box-shadow: 0 12px 32px rgba(16,185,129,0.35);
+  }
+  .complete-card.fail {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    box-shadow: 0 12px 32px rgba(245,158,11,0.3);
+  }
+  .complete-card h2 { font-size: 24px; margin-bottom: 6px; font-weight: 900; }
+  .complete-card .stars-big { font-size: 32px; margin: 8px 0; letter-spacing: 4px; }
+  .complete-card p { opacity: 0.95; font-size: 14px; }
+  .complete-card .xp-row {
+    background: rgba(0,0,0,0.2); border-radius: 10px;
+    padding: 8px 12px; margin-top: 10px;
+    display: inline-block; font-weight: 800;
+  }
+
+  /* ============== CINEMATIC OVERLAY ============== */
+  .cinematic {
+    position: fixed; inset: 0; z-index: 500;
+    background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(45,15,55,0.96));
+    backdrop-filter: blur(18px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px; text-align: center;
+    animation: cineIn .4s ease-out;
+  }
+  .cinematic[hidden] { display: none !important; }
+  @keyframes cineIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+  .cine-crest {
+    font-size: 90px; margin-bottom: 8px;
+    filter: drop-shadow(0 0 22px var(--div-color, var(--accent)));
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(1.06); } }
+  .cine-title {
+    font-size: 32px; font-weight: 900; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fde047, var(--accent2));
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+  .cine-sub { font-size: 14px; color: var(--text2); margin-bottom: 18px; }
+  .cine-coach {
+    background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px 18px; max-width: 480px;
+    margin-bottom: 22px; line-height: 1.5; font-style: italic; font-size: 15px;
+  }
+  .cine-coach b { font-style: normal; font-weight: 800; color: var(--accent2); display: block; margin-bottom: 4px; }
+  .cine-btn {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; border: none;
+    border-radius: 14px; padding: 14px 32px;
+    font-size: 16px; font-weight: 900; cursor: pointer;
+    box-shadow: 0 10px 28px rgba(56,189,248,0.5);
+    letter-spacing: 0.5px;
+  }
+
+  /* ============== AVATAR PICKER ============== */
+  .avatar-picker {
+    position: fixed; inset: 0; z-index: 600;
+    background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 50%, #1a0f2e 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .avatar-picker[hidden] { display: none !important; }
+  .avatar-picker h2 {
+    font-size: 26px; font-weight: 900; text-align: center; margin-bottom: 6px;
+    background: linear-gradient(90deg, #67e8f9, #fde047);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .avatar-picker .ap-sub { color: var(--text2); text-align: center; margin-bottom: 22px; font-size: 14px; }
+  .avatar-grid {
+    display: grid; grid-template-columns: 1fr; gap: 12px; width: 100%; max-width: 380px;
+  }
+  .avatar-card {
+    background: rgba(30,41,59,0.85); border: 2px solid var(--border);
+    border-radius: 16px; padding: 16px; cursor: pointer;
+    display: flex; align-items: center; gap: 14px;
+    transition: transform .12s, border-color .12s;
+  }
+  .avatar-card:active { transform: scale(0.98); }
+  .avatar-card .ava {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center; font-size: 32px;
+    flex-shrink: 0;
+  }
+  .avatar-card .ava-mage { background: linear-gradient(135deg, var(--purple), #c084fc); }
+  .avatar-card .ava-cap { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+  .avatar-card h3 { font-size: 17px; font-weight: 900; }
+  .avatar-card p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+  /* ============== TROPHIES ============== */
+  .crest-row {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    margin-bottom: 18px;
+  }
+  .crest-cell {
+    aspect-ratio: 1; background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border); border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 22px; gap: 2px;
+  }
+  .crest-cell.complete {
+    background: linear-gradient(135deg, var(--cc, var(--accent)), rgba(0,0,0,0.3));
+    border-color: var(--cc, var(--accent));
+    box-shadow: 0 0 14px var(--cc, var(--accent));
+  }
+  .crest-cell .cc-num { font-size: 9px; font-weight: 800; opacity: 0.9; }
+  .badge-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .badge {
+    aspect-ratio: 1; background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; position: relative;
+  }
+  .badge.earned { background: linear-gradient(135deg, var(--bcol, var(--accent)), rgba(0,0,0,0.3)); border-color: var(--bcol, var(--accent)); }
+  .badge.locked { opacity: 0.35; font-size: 16px; }
+  .badge .stars-mini {
+    position: absolute; bottom: 1px; left: 0; right: 0; text-align: center;
+    font-size: 7px; letter-spacing: 1px; line-height: 1;
+  }
+  .div-section { margin-bottom: 16px; }
+  .div-section .ds-head {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+    font-size: 12px; font-weight: 800; color: var(--text2); text-transform: uppercase; letter-spacing: 1px;
+  }
+  .div-section .ds-head .dot-c { width: 10px; height: 10px; border-radius: 50%; background: var(--ds-col, var(--accent)); }
+
+  /* ============== PROFILE ============== */
+  .profile-card {
+    background: linear-gradient(135deg, rgba(168,85,247,0.18), rgba(56,189,248,0.18));
+    border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px; margin-bottom: 14px;
+    text-align: center;
+  }
+  .profile-card .big-ava {
+    width: 84px; height: 84px; border-radius: 22px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    display: flex; align-items: center; justify-content: center; font-size: 48px;
+    margin: 0 auto 10px;
+    box-shadow: 0 8px 24px rgba(56,189,248,0.4);
+  }
+  .profile-card .big-ava.mage { background: linear-gradient(135deg, var(--purple), #c084fc); }
+  .profile-card .big-ava.cap { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+  .profile-card h2 { font-size: 22px; font-weight: 900; }
+  .profile-card .lvl-tag {
+    display: inline-block; background: rgba(168,85,247,0.25); color: #d8b4fe;
+    border-radius: 999px; padding: 4px 12px; font-size: 12px; font-weight: 800;
+    margin-top: 4px;
+  }
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-tile {
+    background: rgba(30,41,59,0.85); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px;
+  }
+  .stat-tile .lab { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+  .stat-tile .num { font-size: 24px; font-weight: 900; margin-top: 4px; color: var(--accent2); }
+  .stat-tile.purple .num { color: #d8b4fe; }
+  .stat-tile.green .num { color: #6ee7b7; }
+  .stat-tile.red .num { color: #fca5a5; }
+
+  .pbar { background: rgba(255,255,255,0.06); height: 8px; border-radius: 6px; overflow: hidden; margin: 6px 0; }
+  .pbar-fill { height: 100%; transition: width .5s; background: linear-gradient(90deg, var(--pcol, var(--accent)), var(--accent2)); }
+  .div-prog-row {
+    background: rgba(30,41,59,0.7); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .div-prog-row .top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .div-prog-row .top .crest-mini { font-size: 18px; }
+  .div-prog-row .top .nm { flex: 1; font-size: 13px; font-weight: 800; }
+  .div-prog-row .top .pc { font-size: 12px; color: var(--text2); font-weight: 700; }
+
+  /* ============== BOTTOM NAV ============== */
+  .nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: rgba(15,23,42,0.92);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: flex; z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .nav-btn {
+    flex: 1; padding: 10px 4px 8px;
+    background: none; border: none; color: var(--text2);
+    font-size: 11px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; min-height: 56px;
+    transition: color .12s;
+  }
+  .nav-btn.active { color: var(--accent2); }
+  .nav-btn .ico { font-size: 22px; line-height: 1; }
+  .nav-btn.active .ico { filter: drop-shadow(0 0 6px var(--accent)); }
+
+  /* ============== INSTALL BAR ============== */
+  .install-bar {
+    position: fixed; left: 12px; right: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0));
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: white; border-radius: 14px; padding: 12px 14px; z-index: 200;
+    display: flex; align-items: center; gap: 10px;
+    box-shadow: 0 10px 26px rgba(56,189,248,0.5);
+  }
+  .install-bar[hidden] { display: none !important; }
+  .install-bar .ico { font-size: 24px; }
+  .install-bar .copy { flex: 1; font-size: 13px; line-height: 1.3; }
+  .install-bar .copy strong { display: block; font-size: 14px; font-weight: 800; }
+  .install-bar .copy small { opacity: 0.9; font-size: 11px; }
+  .install-bar button {
+    background: white; color: #0c4a6e; border: none;
+    border-radius: 8px; padding: 8px 12px;
+    font-weight: 800; font-size: 13px; cursor: pointer;
+  }
+  .install-bar .x { background: transparent; color: white; padding: 4px 8px; font-size: 18px; font-weight: 700; }
+
+  .ios-sheet {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 300;
+    display: flex; align-items: flex-end;
+  }
+  .ios-sheet[hidden] { display: none !important; }
+  .ios-sheet-inner {
+    background: var(--bg2); color: var(--text);
+    border-radius: 18px 18px 0 0; padding: 24px 20px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0));
+    width: 100%;
+  }
+  .ios-sheet h3 { color: var(--accent2); margin-bottom: 12px; font-size: 18px; font-weight: 900; }
+  .ios-sheet ol { padding-left: 22px; line-height: 1.7; font-size: 14px; }
+  .ios-sheet ol li { margin-bottom: 6px; }
+  .ios-sheet strong { color: var(--accent2); }
+
+  /* ============== TOAST ============== */
+  .toast {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    bottom: calc(100px + env(safe-area-inset-bottom, 0));
+    background: rgba(15,23,42,0.95); color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 800;
+    z-index: 400; opacity: 0; transition: opacity .25s, transform .25s;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+
+  /* ============== CONFIRM DIALOG ============== */
+  .confirm-back {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 350;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .confirm-back[hidden] { display: none !important; }
+  .confirm-box {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px; max-width: 360px; width: 100%;
+  }
+  .confirm-box h3 { font-size: 17px; margin-bottom: 8px; font-weight: 900; }
+  .confirm-box p { font-size: 14px; color: var(--text2); margin-bottom: 14px; line-height: 1.45; }
+  .confirm-box .row { display: flex; gap: 8px; }
+  .confirm-box .row button { flex: 1; margin-top: 0; }
+</style>
+</head>
+<body>
+
+<!-- ============== AVATAR PICKER ============== -->
+<div id="avatarPicker" class="avatar-picker" hidden>
+  <h2>Choose Your Path</h2>
+  <div class="ap-sub">Pick your archetype. You&#39;ll wear it from the Hollow Spire to the Mythic Archive.</div>
+  <div class="avatar-grid">
+    <button class="avatar-card" data-ava="striker" type="button">
+      <div class="ava">🔮</div>
+      <div><h3>Acolyte</h3><p>Path of insight. Fast, curious, breaks bugs by reading them.</p></div>
+    </button>
+    <button class="avatar-card" data-ava="mage" type="button">
+      <div class="ava ava-mage">👁</div>
+      <div><h3>Oracle</h3><p>Path of knowledge. Sees the answer before the code runs.</p></div>
+    </button>
+    <button class="avatar-card" data-ava="captain" type="button">
+      <div class="ava ava-cap">🛡️</div>
+      <div><h3>Sentinel</h3><p>Path of resolve. Guards the loop. Never crashes mid-fight.</p></div>
+    </button>
+  </div>
+</div>
+
+<!-- ============== HEADER ============== -->
+<div class="header">
+  <div class="header-row">
+    <div class="header-brand">
+      <div class="avatar-badge" id="avatarBadge">🔮</div>
+      <div>
+        <h1>CODEX MYTHICA</h1>
+        <div class="sub">60 stages. 6 codices. Become the Archon.</div>
+      </div>
+    </div>
+    <div class="stats">
+      <span class="stat-pill lvl" id="lvlPill">Lv 1</span>
+      <span class="stat-pill" id="xpPill">⭐ 0</span>
+      <span class="stat-pill streak" id="streakPill">🔥 0</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============== HOME / DIVISION LADDER ============== -->
+<div id="homeScreen" class="screen active">
+  <div class="home-hero">
+    <h2 id="heroTitle">Step into the Codex</h2>
+    <p id="heroBlurb">Climb six codices. Master 10 stages each. Claim the Archon throne.</p>
+    <div class="meta">
+      <div><b id="metaStages">0 / 60</b>Stages cleared</div>
+      <div><b id="metaStars">0 / 180</b>Stars earned</div>
+      <div><b id="metaDivs">0 / 6</b>Divisions</div>
+    </div>
+  </div>
+  <div class="section-title">The Ascension</div>
+  <div id="divisionsList"></div>
+</div>
+
+<!-- ============== STAGES SCREEN ============== -->
+<div id="stagesScreen" class="screen"></div>
+
+<!-- ============== STAGE (LESSON) SCREEN ============== -->
+<div id="stageScreen" class="screen"></div>
+
+<!-- ============== TROPHIES ============== -->
+<div id="trophyScreen" class="screen">
+  <div class="section-title">Codex Sigils</div>
+  <div class="crest-row" id="crestRow"></div>
+  <div class="section-title">Stage Sigils (60)</div>
+  <div id="badgeBoard"></div>
+</div>
+
+<!-- ============== PROFILE ============== -->
+<div id="profileScreen" class="screen">
+  <div class="profile-card">
+    <div class="big-ava" id="bigAva">🔮</div>
+    <h2 id="profileName">Acolyte</h2>
+    <div class="lvl-tag" id="profileLvl">Level 1 — Rookie</div>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-tile"><div class="lab">Total XP</div><div class="num" id="pXp">0</div></div>
+    <div class="stat-tile purple"><div class="lab">Total Stars</div><div class="num" id="pStars">0</div></div>
+    <div class="stat-tile red"><div class="lab">Streak</div><div class="num" id="pStreak">0</div></div>
+    <div class="stat-tile green"><div class="lab">Longest Streak</div><div class="num" id="pLongest">0</div></div>
+  </div>
+  <div class="section-title">Codex Progress</div>
+  <div id="profileDivBars"></div>
+  <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px;">
+    <button class="btn btn-ghost" id="changeAvaBtn">Change Avatar</button>
+    <button class="btn btn-danger" id="resetBtn">Reset Progress</button>
+  </div>
+</div>
+
+<!-- ============== BOTTOM NAV ============== -->
+<nav class="nav">
+  <button class="nav-btn active" data-screen="homeScreen" type="button"><span class="ico">🏠</span><span>Home</span></button>
+  <button class="nav-btn" data-screen="stagesScreen" data-jump="current" type="button"><span class="ico">⚔️</span><span>Stages</span></button>
+  <button class="nav-btn" data-screen="trophyScreen" type="button"><span class="ico">🏆</span><span>Trophies</span></button>
+  <button class="nav-btn" data-screen="profileScreen" type="button"><span class="ico">👤</span><span>Profile</span></button>
+</nav>
+
+<!-- ============== CINEMATIC ============== -->
+<div id="cinematic" class="cinematic" hidden>
+  <div class="cine-crest" id="cineCrest">🏆</div>
+  <div class="cine-title" id="cineTitle">CODEX MASTERED</div>
+  <div class="cine-sub" id="cineSub">All ten stages bow before you.</div>
+  <div class="cine-coach" id="cineCoach"></div>
+  <button class="cine-btn" id="cineBtn" type="button">Onwards →</button>
+</div>
+
+<!-- ============== INSTALL BAR ============== -->
+<div id="installBar" class="install-bar" hidden>
+  <span class="ico">⬇️</span>
+  <div class="copy">
+    <strong>Install Codex Mythica</strong>
+    <small>Add to Home Screen — full-screen, offline.</small>
+  </div>
+  <button id="installBtn" type="button">Install</button>
+  <button id="installDismiss" class="x" aria-label="Dismiss" type="button">✕</button>
+</div>
+
+<div id="iosSheet" class="ios-sheet" hidden>
+  <div class="ios-sheet-inner">
+    <h3>Add to Home Screen — iPhone / iPad</h3>
+    <ol>
+      <li>Tap the <strong>Share</strong> icon (square with up-arrow) at the bottom of Safari.</li>
+      <li>Scroll and tap <strong>Add to Home Screen</strong>.</li>
+      <li>Tap <strong>Add</strong> — the Codex Mythica icon will appear on your home screen.</li>
+      <li>Open from there for full-screen mode.</li>
+    </ol>
+    <button id="iosClose" class="btn" type="button">Got it</button>
+  </div>
+</div>
+
+<!-- ============== CONFIRM DIALOG ============== -->
+<div id="confirmBack" class="confirm-back" hidden>
+  <div class="confirm-box">
+    <h3 id="confirmTitle">Are you sure?</h3>
+    <p id="confirmMsg">This cannot be undone.</p>
+    <div class="row">
+      <button class="btn btn-ghost" id="confirmNo" type="button">Cancel</button>
+      <button class="btn btn-danger" id="confirmYes" type="button">Yes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============== TOAST ============== -->
+<div id="toast" class="toast"></div>
+
+<script>
+/*__CURRICULUM__*/
+
+window.addEventListener('DOMContentLoaded', () => {
+  // ============================================================
+  // CURRICULUM SAFETY (defaults so shell still renders alone)
+  // The merge step injects the real COACHES / DIVISIONS / STAGES
+  // above. Until then, fall back to empty arrays.
+  // ============================================================
+  const _C = (typeof COACHES !== 'undefined') ? COACHES : [];
+  const _D = (typeof DIVISIONS !== 'undefined') ? DIVISIONS : [];
+  const _S = (typeof STAGES !== 'undefined') ? STAGES : [];
+
+  // ============================================================
+  // STATE
+  // ============================================================
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem('cm_' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('cm_' + k, JSON.stringify(v)); } catch {} },
+    raw(k) { try { return localStorage.getItem('cm_' + k); } catch { return null; } },
+    rm(k) { try { localStorage.removeItem('cm_' + k); } catch {} }
+  };
+  const state = {
+    avatar: LS.get('avatar', null),
+    progress: LS.get('progress', {}),
+    xp: LS.get('xp', 0),
+    streak: LS.get('streak', 0),
+    longestStreak: LS.get('longestStreak', 0),
+    lastDate: LS.get('lastDate', null),
+    currentDivision: LS.get('currentDivision', _D[0] ? _D[0].id : null)
+  };
+  function saveAll() {
+    LS.set('avatar', state.avatar);
+    LS.set('progress', state.progress);
+    LS.set('xp', state.xp);
+    LS.set('streak', state.streak);
+    LS.set('longestStreak', state.longestStreak);
+    LS.set('lastDate', state.lastDate);
+    LS.set('currentDivision', state.currentDivision);
+  }
+
+  // ============================================================
+  // HELPERS
+  // ============================================================
+  function todayStr() {
+    const d = new Date(); d.setHours(0,0,0,0);
+    return d.toISOString().slice(0, 10);
+  }
+  function bumpStreak() {
+    const today = todayStr();
+    if (state.lastDate === today) return;
+    if (state.lastDate) {
+      const d1 = new Date(state.lastDate);
+      const d2 = new Date(today);
+      const days = Math.round((d2 - d1) / 86400000);
+      state.streak = days === 1 ? state.streak + 1 : 1;
+    } else {
+      state.streak = 1;
+    }
+    if (state.streak > state.longestStreak) state.longestStreak = state.streak;
+    state.lastDate = today;
+  }
+  function stagesByDivision(divId) {
+    return _S.filter(s => s.div === divId).sort((a,b) => a.id - b.id);
+  }
+  function stageById(id) { return _S.find(s => s.id === id); }
+  function divisionById(id) { return _D.find(d => d.id === id); }
+  function divisionIndex(id) { return _D.findIndex(d => d.id === id); }
+  function isStageDone(id) { return !!(state.progress[id] && state.progress[id].completed); }
+  function stageStars(id) { return (state.progress[id] && state.progress[id].stars) || 0; }
+  function divisionDoneCount(divId) {
+    return stagesByDivision(divId).filter(s => isStageDone(s.id)).length;
+  }
+  function divisionStars(divId) {
+    return stagesByDivision(divId).reduce((sum, s) => sum + stageStars(s.id), 0);
+  }
+  function totalDone() { return _S.filter(s => isStageDone(s.id)).length; }
+  function totalStars() { return _S.reduce((sum, s) => sum + stageStars(s.id), 0); }
+  function divisionsComplete() { return _D.filter(d => divisionDoneCount(d.id) >= stagesByDivision(d.id).length && stagesByDivision(d.id).length > 0).length; }
+
+  function isDivisionUnlocked(divId) {
+    const idx = divisionIndex(divId);
+    if (idx <= 0) return true;
+    const prev = _D[idx - 1];
+    const prevStages = stagesByDivision(prev.id);
+    if (prevStages.length === 0) return true;
+    return prevStages.every(s => isStageDone(s.id));
+  }
+  function isStageUnlocked(stageId) {
+    const stage = stageById(stageId);
+    if (!stage) return false;
+    if (!isDivisionUnlocked(stage.div)) return false;
+    const sib = stagesByDivision(stage.div);
+    const myIdx = sib.findIndex(s => s.id === stageId);
+    if (myIdx <= 0) return true;
+    return isStageDone(sib[myIdx - 1].id);
+  }
+  function nextStageInDivision(divId) {
+    const sib = stagesByDivision(divId);
+    return sib.find(s => !isStageDone(s.id)) || null;
+  }
+  function levelForXp(xp) {
+    if (xp >= 3000) return { lv: 4, name: 'Legend', next: null };
+    if (xp >= 1500) return { lv: 3, name: 'Captain', next: 3000 };
+    if (xp >= 500)  return { lv: 2, name: 'Pro', next: 1500 };
+    return { lv: 1, name: 'Rookie', next: 500 };
+  }
+  function avatarEmoji(id) {
+    return id === 'mage' ? '👁' : id === 'captain' ? '🛡️' : '🔮';
+  }
+  function avatarName(id) {
+    return id === 'mage' ? 'Oracle' : id === 'captain' ? 'Sentinel' : 'Acolyte';
+  }
+  function avatarClass(id) {
+    return id === 'mage' ? 'mage' : id === 'captain' ? 'cap' : '';
+  }
+
+  // ============================================================
+  // SYNTAX HIGHLIGHTER (single-pass tokenizer, no nested spans)
+  // ============================================================
+  function highlight(code) {
+    const KW = new Set(['def','return','if','elif','else','for','while','in','and','or','not','True','False','None','break','continue','import','from','as','pass','class','try','except','finally','raise','with','lambda','global','nonlocal','is','yield']);
+    const FN = new Set(['print','len','range','input','int','float','str','bool','list','dict','tuple','set','abs','round','min','max','sum','type','sorted','enumerate','zip','map','filter','open','isinstance','reversed','any','all']);
+    let html = '';
+    let i = 0;
+    const n = code.length;
+    function esc(c) { return c==='&'?'&amp;':c==='<'?'&lt;':c==='>'?'&gt;':c; }
+    while (i < n) {
+      const c = code[i];
+      if (c === '#') {
+        let j = code.indexOf('\n', i); if (j === -1) j = n;
+        html += '<span class="com">' + code.slice(i,j).split('').map(esc).join('') + '</span>';
+        i = j;
+      } else if (c === '"' || c === "'") {
+        const quote = c; let j = i+1;
+        while (j < n && code[j] !== quote) { if (code[j] === '\\') j++; j++; }
+        j = Math.min(j+1, n);
+        html += '<span class="str">' + code.slice(i,j).split('').map(esc).join('') + '</span>';
+        i = j;
+      } else if (/[0-9]/.test(c)) {
+        let j = i;
+        while (j < n && /[0-9.]/.test(code[j])) j++;
+        html += '<span class="num">' + code.slice(i,j) + '</span>';
+        i = j;
+      } else if (/[A-Za-z_]/.test(c)) {
+        let j = i;
+        while (j < n && /[A-Za-z0-9_]/.test(code[j])) j++;
+        const word = code.slice(i,j);
+        const isCall = code[j] === '(';
+        let cls = '';
+        if (KW.has(word)) cls = 'kw';
+        else if (isCall && FN.has(word)) cls = 'fn';
+        else if (word === 'True' || word === 'False' || word === 'None') cls = 'kw';
+        html += cls ? '<span class="' + cls + '">' + word + '</span>' : word;
+        i = j;
+      } else {
+        html += esc(c);
+        i++;
+      }
+    }
+    return html;
+  }
+
+  // ============================================================
+  // NAV
+  // ============================================================
+  function switchScreen(id, opts) {
+    opts = opts || {};
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) el.classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.screen === id);
+    });
+    if (id === 'homeScreen') renderHome();
+    else if (id === 'stagesScreen') renderStages(opts.divId || state.currentDivision);
+    else if (id === 'stageScreen') {/* called by openStage */}
+    else if (id === 'trophyScreen') renderTrophies();
+    else if (id === 'profileScreen') renderProfile();
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const id = b.dataset.screen;
+      if (b.dataset.jump === 'current' && id === 'stagesScreen') {
+        // Pick best division: first non-complete unlocked, else current
+        let target = state.currentDivision;
+        for (const d of _D) {
+          if (!isDivisionUnlocked(d.id)) break;
+          const next = nextStageInDivision(d.id);
+          if (next) { target = d.id; break; }
+        }
+        switchScreen('stagesScreen', { divId: target });
+      } else {
+        switchScreen(id);
+      }
+    });
+  });
+
+  // ============================================================
+  // HEADER + STATS
+  // ============================================================
+  function renderHeader() {
+    document.getElementById('avatarBadge').textContent = avatarEmoji(state.avatar);
+    const lv = levelForXp(state.xp);
+    document.getElementById('lvlPill').textContent = 'Lv ' + lv.lv;
+    document.getElementById('xpPill').textContent = '⭐ ' + state.xp;
+    document.getElementById('streakPill').textContent = '🔥 ' + state.streak;
+  }
+
+  // ============================================================
+  // HOME — DIVISION LADDER
+  // ============================================================
+  function renderHome() {
+    renderHeader();
+    document.getElementById('metaStages').textContent = totalDone() + ' / ' + _S.length;
+    document.getElementById('metaStars').textContent = totalStars() + ' / ' + (_S.length * 3);
+    document.getElementById('metaDivs').textContent = divisionsComplete() + ' / ' + _D.length;
+
+    const list = document.getElementById('divisionsList');
+    list.innerHTML = '';
+    if (_D.length === 0) {
+      list.innerHTML = '<div class="step-card"><p style="color:var(--text2)">Curriculum loading… check back in a moment.</p></div>';
+      return;
+    }
+    _D.forEach((div, idx) => {
+      const stages = stagesByDivision(div.id);
+      const done = stages.filter(s => isStageDone(s.id)).length;
+      const total = stages.length;
+      const unlocked = isDivisionUnlocked(div.id);
+      const complete = total > 0 && done >= total;
+      const coach = _C[div.coachIdx] || { name: 'Coach', tagline: '' };
+      const card = document.createElement('div');
+      card.className = 'div-card' + (unlocked ? '' : ' locked') + (complete ? ' complete' : '');
+      card.style.setProperty('--div-color', div.color || 'var(--accent)');
+      // Build dot row
+      let dotsHtml = '<div class="dot-row">';
+      for (let i = 0; i < Math.max(total, 10); i++) {
+        const s = stages[i];
+        let cls = 'dot';
+        if (!s) cls += ' locked';
+        else if (isStageDone(s.id)) {
+          cls += stageStars(s.id) === 3 ? ' star3' : ' done';
+        } else if (isStageUnlocked(s.id)) cls += ' active';
+        else cls += ' locked';
+        dotsHtml += '<span class="' + cls + '"></span>';
+      }
+      dotsHtml += '</div>';
+      const status = !unlocked ? '🔒 Locked' : complete ? '✅ Cleared' : (done + '/' + total);
+      card.innerHTML =
+        '<div class="div-card-top">' +
+          '<div class="div-crest">' + (div.crest || '🏟️') + '</div>' +
+          '<div class="div-info">' +
+            '<div class="div-name">' + (idx+1) + '. ' + (div.name || 'Division ' + (idx+1)) + '</div>' +
+            '<div class="div-sub">' + (div.subtitle || '') + '</div>' +
+            '<div class="div-coach"><b>' + coach.name + '</b> · ' + (coach.tagline || '') + '</div>' +
+          '</div>' +
+          '<div class="div-pill' + (complete ? ' complete' : '') + '">' + status + '</div>' +
+        '</div>' +
+        dotsHtml;
+      if (unlocked) {
+        card.addEventListener('click', () => {
+          state.currentDivision = div.id;
+          saveAll();
+          switchScreen('stagesScreen', { divId: div.id });
+        });
+      }
+      list.appendChild(card);
+    });
+
+    // Hero blurb
+    const total = totalDone();
+    let blurb = 'Climb six codices. Master 10 stages each. Claim the Archon throne.';
+    if (total > 0 && total < 15) blurb = 'Solid start. Keep the streak alive — one stage a day.';
+    else if (total >= 15 && total < 30) blurb = 'You\'re finding your rhythm. Mid-table push incoming.';
+    else if (total >= 30 && total < 45) blurb = 'Top half. The big leagues are calling.';
+    else if (total >= 45 && total < 60) blurb = 'Final stretch. Don\'t blink — finish line in sight.';
+    else if (total >= 60) blurb = '🏆 LEGEND. You cleared all 60 stages. Replay any time.';
+    document.getElementById('heroBlurb').textContent = blurb;
+  }
+
+  // ============================================================
+  // STAGES SCREEN
+  // ============================================================
+  function renderStages(divId) {
+    state.currentDivision = divId;
+    saveAll();
+    const div = divisionById(divId);
+    const screen = document.getElementById('stagesScreen');
+    if (!div) { screen.innerHTML = '<p style="color:var(--text2)">Pick a division from Home.</p>'; return; }
+    const coach = _C[div.coachIdx] || { name: 'Coach', tagline: '' };
+    const stages = stagesByDivision(divId);
+    screen.style.setProperty('--div-color', div.color || 'var(--accent)');
+    let html = '';
+    html += '<button class="back-btn" id="stagesBack">← Ladder</button>';
+    html += '<div class="stages-hero">' +
+              '<div class="stages-hero-row">' +
+                '<div class="crest">' + (div.crest || '🏟️') + '</div>' +
+                '<div>' +
+                  '<h2>' + (div.name || 'Division') + '</h2>' +
+                  '<div style="font-size:13px;opacity:.85;">' + (div.subtitle || '') + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="coach-line"><b>' + coach.name + '</b> — ' + (coach.tagline || '') + '</div>' +
+            '</div>';
+    html += '<div class="section-title">Stages</div>';
+    if (stages.length === 0) {
+      html += '<div class="step-card"><p style="color:var(--text2)">No stages yet — curriculum coming soon.</p></div>';
+    } else {
+      const nextId = (nextStageInDivision(divId) || {}).id;
+      stages.forEach((s, i) => {
+        const done = isStageDone(s.id);
+        const unlocked = isStageUnlocked(s.id);
+        const stars = stageStars(s.id);
+        const status = !unlocked ? '🔒' : done ? '✅' : '▶️';
+        const cls = 'stage-card' + (done ? ' done' : '') + (!unlocked ? ' locked' : '') + (s.id === nextId && !done ? ' next' : '');
+        const starHtml = done ? '<div class="stage-stars">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '</div>' : '';
+        html += '<div class="' + cls + '" data-stage="' + s.id + '">' +
+                  '<div class="stage-icon">' + (s.emoji || '🎯') + '</div>' +
+                  '<div class="stage-meta">' +
+                    '<div class="stage-title">Stage ' + (i+1) + ' · ' + (s.title || 'Untitled') + '</div>' +
+                    '<div class="stage-intro">' + (s.intro || '') + '</div>' +
+                    starHtml +
+                  '</div>' +
+                  '<div class="stage-status">' + status + '</div>' +
+                '</div>';
+      });
+    }
+    screen.innerHTML = html;
+    document.getElementById('stagesBack').addEventListener('click', () => switchScreen('homeScreen'));
+    screen.querySelectorAll('.stage-card').forEach(c => {
+      const sid = c.getAttribute('data-stage');
+      const stage = stageById(sid) || stageById(parseInt(sid, 10));
+      if (!stage) return;
+      if (!isStageUnlocked(stage.id)) return;
+      c.addEventListener('click', () => openStage(stage.id));
+    });
+  }
+
+  // ============================================================
+  // STAGE (LESSON + QUIZ)
+  // ============================================================
+  function openStage(id) {
+    const stage = stageById(id);
+    if (!stage) return;
+    if (!isStageUnlocked(id)) { toast('Locked — clear the previous stage first.'); return; }
+    const div = divisionById(stage.div) || {};
+    const coach = _C[stage.div - 1] || { name: 'Coach', tagline: '' };
+
+    switchScreen('stageScreen');
+    const screen = document.getElementById('stageScreen');
+    screen.style.setProperty('--div-color', div.color || 'var(--accent)');
+    screen.innerHTML = '';
+
+    // Back
+    const back = document.createElement('button');
+    back.className = 'back-btn';
+    back.textContent = '← Back to ' + (div.name || 'Stages');
+    back.addEventListener('click', () => switchScreen('stagesScreen', { divId: stage.div }));
+    screen.appendChild(back);
+
+    // Hero
+    const hero = document.createElement('div');
+    hero.className = 'lesson-hero';
+    const stageNumInDiv = ((stage.id - 1) % 10) + 1;
+    let heroHtml =
+      '<div class="badge-row"><span class="crest-mini">' + (div.crest || '🏟️') + '</span>' +
+      (div.name || 'Division') + ' · Stage ' + stageNumInDiv + '</div>' +
+      '<h2>' + (stage.emoji || '🎯') + ' ' + (stage.title || 'Untitled') + '</h2>' +
+      '<p class="intro">' + (stage.intro || '') + '</p>';
+    const cQuote = coach.tagline;
+    if (cQuote) {
+      heroHtml += '<div class="coach-quote"><b>' + (coach.name || 'Coach') + ':</b> ' + cQuote + '</div>';
+    }
+    hero.innerHTML = heroHtml;
+    screen.appendChild(hero);
+
+    // Steps
+    (stage.steps || []).forEach((step, i) => {
+      const card = document.createElement('div');
+      card.className = 'step-card';
+      if (step.type === 'concept') {
+        card.innerHTML = '<div class="step-label">Step ' + (i+1) + ' — Idea</div>' +
+                         '<h3>' + (step.title || '') + '</h3>' +
+                         '<p>' + (step.body || '') + '</p>';
+      } else if (step.type === 'code') {
+        card.innerHTML = '<div class="step-label">Try this</div>' +
+                         (step.title ? '<h3>' + step.title + '</h3>' : '') +
+                         '<pre class="code">' + highlight(step.code || '') + '</pre>' +
+                         (step.note ? '<p style="margin-top:6px;color:var(--text2);font-size:13px;">' + step.note + '</p>' : '');
+      } else {
+        card.innerHTML = '<p>' + (step.body || '') + '</p>';
+      }
+      screen.appendChild(card);
+    });
+
+    // Quiz
+    const quizHead = document.createElement('div');
+    quizHead.className = 'step-card';
+    const qCount = (stage.quiz || []).length;
+    quizHead.innerHTML = '<div class="step-label">Match Time</div>' +
+                        '<h3>Quiz · ' + qCount + ' questions</h3>' +
+                        '<p style="color:var(--text2);font-size:13px;">Get 2 of 3 to pass. All 3 = max stars.</p>' +
+                        '<div class="quiz-progress" id="quizProg"></div>';
+    screen.appendChild(quizHead);
+
+    const progEl = quizHead.querySelector('#quizProg');
+    for (let i = 0; i < qCount; i++) {
+      const seg = document.createElement('span');
+      seg.className = 'qp' + (i === 0 ? ' active' : '');
+      seg.dataset.qi = i;
+      progEl.appendChild(seg);
+    }
+
+    const answered = {};
+    let correctCount = 0;
+
+    (stage.quiz || []).forEach((q, qi) => {
+      const qBox = document.createElement('div');
+      qBox.className = 'quiz';
+      const lines = (q.q || '').split('\n');
+      const qFirst = lines[0];
+      const qRest = lines.slice(1).join('\n');
+      let inner = '<div class="quiz-q"><span class="q-num">Q' + (qi+1) + '.</span>' + qFirst + '</div>';
+      if (qRest.trim()) inner += '<pre class="code" style="margin-top:0;">' + highlight(qRest) + '</pre>';
+      qBox.innerHTML = inner;
+      (q.opts || []).forEach((opt, oi) => {
+        const btn = document.createElement('button');
+        btn.className = 'quiz-opt';
+        btn.type = 'button';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (answered[qi]) return;
+          answered[qi] = true;
+          const isRight = oi === q.a;
+          if (isRight) correctCount++;
+          Array.from(qBox.querySelectorAll('.quiz-opt')).forEach((b, bi) => {
+            b.classList.add('locked');
+            if (bi === q.a) b.classList.add('correct');
+            else if (bi === oi) b.classList.add('wrong');
+          });
+          const seg = progEl.querySelector('.qp[data-qi="' + qi + '"]');
+          if (seg) {
+            seg.classList.remove('active');
+            seg.classList.add(isRight ? 'ok' : 'no');
+          }
+          const nextSeg = progEl.querySelector('.qp[data-qi="' + (qi+1) + '"]');
+          if (nextSeg) nextSeg.classList.add('active');
+          const fb = document.createElement('div');
+          fb.className = 'quiz-feedback ' + (isRight ? 'ok' : 'no');
+          fb.textContent = isRight
+            ? ('✅ ' + (q.explainOk || 'Correct!'))
+            : ('❌ ' + (q.explainNo || 'Not quite — the right answer is highlighted.'));
+          qBox.appendChild(fb);
+          if (Object.keys(answered).length === qCount) {
+            setTimeout(() => finishStage(stage, correctCount), 350);
+          }
+        });
+        qBox.appendChild(btn);
+      });
+      screen.appendChild(qBox);
+    });
+  }
+
+  function finishStage(stage, correctCount) {
+    const total = (stage.quiz || []).length || 1;
+    const stars = correctCount === total ? 3 : (correctCount === total - 1 ? 2 : 1);
+    const passed = correctCount >= 2;
+    const screen = document.getElementById('stageScreen');
+    const div = divisionById(stage.div) || {};
+
+    const card = document.createElement('div');
+    card.className = 'complete-card' + (passed ? '' : ' fail');
+    let xpDelta = 0;
+    let firstClear = false;
+    if (passed) {
+      const prev = state.progress[stage.id] || {};
+      firstClear = !prev.completed;
+      const newStars = Math.max(prev.stars || 0, stars);
+      state.progress[stage.id] = { completed: true, stars: newStars, date: todayStr() };
+      if (firstClear) {
+        xpDelta = 50 + (stars - 1) * 25;
+        state.xp += xpDelta;
+        bumpStreak();
+      } else if (stars > (prev.stars || 0)) {
+        xpDelta = (stars - (prev.stars || 0)) * 15;
+        state.xp += xpDelta;
+      }
+      saveAll();
+    }
+    card.innerHTML =
+      '<h2>' + (passed ? 'Stage Cleared!' : 'Almost!') + '</h2>' +
+      '<div class="stars-big">' + (passed ? '⭐'.repeat(stars) + '☆'.repeat(3-stars) : '☆☆☆') + '</div>' +
+      '<p>Score ' + correctCount + ' / ' + total + (passed ? '' : ' — need 2/3 to pass.') + '</p>' +
+      (xpDelta > 0 ? '<div class="xp-row">+ ' + xpDelta + ' XP</div>' : '');
+    screen.appendChild(card);
+
+    // Buttons row
+    const btnWrap = document.createElement('div');
+    btnWrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:10px;';
+    if (passed) {
+      const sib = stagesByDivision(stage.div);
+      const myIdx = sib.findIndex(s => s.id === stage.id);
+      const next = sib[myIdx + 1];
+      const divDone = sib.every(s => isStageDone(s.id));
+      if (next && isStageUnlocked(next.id)) {
+        const b = document.createElement('button');
+        b.className = 'btn'; b.type = 'button';
+        b.textContent = 'Next Stage →';
+        b.addEventListener('click', () => openStage(next.id));
+        btnWrap.appendChild(b);
+      }
+      const b2 = document.createElement('button');
+      b2.className = 'btn btn-ghost'; b2.type = 'button';
+      b2.textContent = 'Back to Division';
+      b2.addEventListener('click', () => switchScreen('stagesScreen', { divId: stage.div }));
+      btnWrap.appendChild(b2);
+      // Cinematic if division complete
+      if (divDone && firstClear) {
+        setTimeout(() => showCinematic(div), 600);
+      }
+      // Level-up celebrate
+      const lvBefore = levelForXp(state.xp - xpDelta).lv;
+      const lvAfter = levelForXp(state.xp).lv;
+      if (lvAfter > lvBefore) {
+        toast('LEVEL UP! ' + levelForXp(state.xp).name);
+      }
+    } else {
+      const b = document.createElement('button');
+      b.className = 'btn'; b.type = 'button';
+      b.textContent = 'Try Again';
+      b.addEventListener('click', () => openStage(stage.id));
+      btnWrap.appendChild(b);
+      const b2 = document.createElement('button');
+      b2.className = 'btn btn-ghost'; b2.type = 'button';
+      b2.textContent = 'Back to Division';
+      b2.addEventListener('click', () => switchScreen('stagesScreen', { divId: stage.div }));
+      btnWrap.appendChild(b2);
+    }
+    screen.appendChild(btnWrap);
+    setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+    renderHeader();
+  }
+
+  // ============================================================
+  // CINEMATIC
+  // ============================================================
+  function showCinematic(div) {
+    const coach = _C[div.coachIdx] || { name: 'Coach', tagline: '' };
+    document.getElementById('cineCrest').textContent = div.crest || '🏆';
+    document.getElementById('cineCrest').style.filter = 'drop-shadow(0 0 22px ' + (div.color || 'var(--accent)') + ')';
+    document.getElementById('cineTitle').textContent = (div.name || 'DIVISION') + ' CLEARED';
+    document.getElementById('cineSub').textContent = div.subtitle || 'All ten stages bow before you.';
+    document.getElementById('cineCoach').innerHTML =
+      '<b>' + (coach.name || 'Coach') + ':</b>' +
+      (coach.tagline || 'Onwards. The next division is bigger.');
+    const cine = document.getElementById('cinematic');
+    cine.hidden = false;
+  }
+  document.getElementById('cineBtn').addEventListener('click', () => {
+    document.getElementById('cinematic').hidden = true;
+    // Move to next division if any
+    const idx = divisionIndex(state.currentDivision);
+    const next = _D[idx + 1];
+    if (next) {
+      state.currentDivision = next.id;
+      saveAll();
+      switchScreen('stagesScreen', { divId: next.id });
+    } else {
+      switchScreen('homeScreen');
+    }
+  });
+
+  // ============================================================
+  // TROPHIES
+  // ============================================================
+  function renderTrophies() {
+    const row = document.getElementById('crestRow');
+    row.innerHTML = '';
+    _D.forEach((d, i) => {
+      const stages = stagesByDivision(d.id);
+      const done = stages.filter(s => isStageDone(s.id)).length;
+      const complete = stages.length > 0 && done >= stages.length;
+      const cell = document.createElement('div');
+      cell.className = 'crest-cell' + (complete ? ' complete' : '');
+      cell.style.setProperty('--cc', d.color || 'var(--accent)');
+      cell.innerHTML =
+        (complete ? (d.crest || '🏟️') : '🔒') +
+        '<span class="cc-num">' + (i+1) + '</span>';
+      row.appendChild(cell);
+    });
+
+    const board = document.getElementById('badgeBoard');
+    board.innerHTML = '';
+    _D.forEach(d => {
+      const stages = stagesByDivision(d.id);
+      const sect = document.createElement('div');
+      sect.className = 'div-section';
+      sect.innerHTML =
+        '<div class="ds-head"><span class="dot-c" style="--ds-col:' + (d.color || 'var(--accent)') + '"></span>' +
+        (d.name || 'Division') + '</div>';
+      const grid = document.createElement('div');
+      grid.className = 'badge-grid';
+      stages.forEach(s => {
+        const earned = isStageDone(s.id);
+        const stars = stageStars(s.id);
+        const b = document.createElement('div');
+        b.className = 'badge ' + (earned ? 'earned' : 'locked');
+        b.style.setProperty('--bcol', d.color || 'var(--accent)');
+        b.innerHTML = (earned ? (s.emoji || '🎯') : '🔒') +
+          (earned ? '<span class="stars-mini">' + '⭐'.repeat(stars) + '</span>' : '');
+        grid.appendChild(b);
+      });
+      // Pad to 10 cells if fewer
+      for (let i = stages.length; i < 10; i++) {
+        const b = document.createElement('div');
+        b.className = 'badge locked';
+        b.textContent = '🔒';
+        grid.appendChild(b);
+      }
+      sect.appendChild(grid);
+      board.appendChild(sect);
+    });
+  }
+
+  // ============================================================
+  // PROFILE
+  // ============================================================
+  function renderProfile() {
+    const a = state.avatar || 'striker';
+    const ava = document.getElementById('bigAva');
+    ava.textContent = avatarEmoji(a);
+    ava.className = 'big-ava ' + avatarClass(a);
+    document.getElementById('profileName').textContent = avatarName(a);
+    const lv = levelForXp(state.xp);
+    document.getElementById('profileLvl').textContent = 'Level ' + lv.lv + ' — ' + lv.name;
+    document.getElementById('pXp').textContent = state.xp;
+    document.getElementById('pStars').textContent = totalStars();
+    document.getElementById('pStreak').textContent = state.streak;
+    document.getElementById('pLongest').textContent = state.longestStreak;
+
+    const wrap = document.getElementById('profileDivBars');
+    wrap.innerHTML = '';
+    _D.forEach(d => {
+      const stages = stagesByDivision(d.id);
+      const done = stages.filter(s => isStageDone(s.id)).length;
+      const total = stages.length || 1;
+      const pct = Math.round((done / total) * 100);
+      const row = document.createElement('div');
+      row.className = 'div-prog-row';
+      row.innerHTML =
+        '<div class="top">' +
+          '<span class="crest-mini">' + (d.crest || '🏟️') + '</span>' +
+          '<span class="nm">' + (d.name || 'Division') + '</span>' +
+          '<span class="pc">' + done + ' / ' + total + '</span>' +
+        '</div>' +
+        '<div class="pbar"><div class="pbar-fill" style="--pcol:' + (d.color || 'var(--accent)') + ';width:' + pct + '%"></div></div>';
+      wrap.appendChild(row);
+    });
+  }
+
+  // ============================================================
+  // RESET / CHANGE AVATAR
+  // ============================================================
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    confirmDialog('Reset everything?', 'All XP, stars, streak and unlocks will be wiped. This cannot be undone.', () => {
+      Object.keys(state.progress).forEach(k => delete state.progress[k]);
+      state.xp = 0;
+      state.streak = 0;
+      state.longestStreak = 0;
+      state.lastDate = null;
+      state.currentDivision = _D[0] ? _D[0].id : null;
+      saveAll();
+      toast('Progress reset.');
+      renderHome();
+      renderHeader();
+      switchScreen('homeScreen');
+    });
+  });
+  document.getElementById('changeAvaBtn').addEventListener('click', () => {
+    document.getElementById('avatarPicker').hidden = false;
+  });
+
+  // ============================================================
+  // CONFIRM DIALOG
+  // ============================================================
+  let _confirmCb = null;
+  function confirmDialog(title, msg, onYes) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMsg').textContent = msg;
+    _confirmCb = onYes;
+    document.getElementById('confirmBack').hidden = false;
+  }
+  document.getElementById('confirmYes').addEventListener('click', () => {
+    document.getElementById('confirmBack').hidden = true;
+    if (_confirmCb) _confirmCb();
+    _confirmCb = null;
+  });
+  document.getElementById('confirmNo').addEventListener('click', () => {
+    document.getElementById('confirmBack').hidden = true;
+    _confirmCb = null;
+  });
+
+  // ============================================================
+  // TOAST
+  // ============================================================
+  let _toastTimer = null;
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    if (_toastTimer) clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  // ============================================================
+  // AVATAR PICKER
+  // ============================================================
+  document.querySelectorAll('#avatarPicker .avatar-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const a = card.getAttribute('data-ava');
+      state.avatar = a;
+      saveAll();
+      document.getElementById('avatarPicker').hidden = true;
+      renderHeader();
+      renderProfile();
+      toast('Welcome, ' + avatarName(a) + '!');
+    });
+  });
+
+  // ============================================================
+  // PWA INSTALL
+  // ============================================================
+  let deferredPrompt = null;
+  const installBar = document.getElementById('installBar');
+  const installBtn = document.getElementById('installBtn');
+  const installDismiss = document.getElementById('installDismiss');
+  const iosSheet = document.getElementById('iosSheet');
+  const iosClose = document.getElementById('iosClose');
+
+  function isStandalone() {
+    return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  }
+  function isIOS() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  }
+  if (installBar) {
+    if (!isStandalone() && !LS.raw('installDismissed') && isIOS()) {
+      installBar.hidden = false;
+    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!isStandalone() && !LS.raw('installDismissed')) installBar.hidden = false;
+    });
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') installBar.hidden = true;
+        deferredPrompt = null;
+      } else if (isIOS()) {
+        iosSheet.hidden = false;
+      }
+    });
+    installDismiss.addEventListener('click', () => {
+      installBar.hidden = true;
+      LS.set('installDismissed', 1);
+    });
+    iosClose.addEventListener('click', () => { iosSheet.hidden = true; });
+    window.addEventListener('appinstalled', () => {
+      installBar.hidden = true;
+      LS.set('installDismissed', 1);
+    });
+  }
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(err => console.warn('SW reg failed', err));
+    });
+  }
+
+  // ============================================================
+  // BOOT
+  // ============================================================
+  if (!state.avatar) {
+    document.getElementById('avatarPicker').hidden = false;
+  }
+  renderHeader();
+  renderHome();
+});
+</script>
+</body>
+</html>

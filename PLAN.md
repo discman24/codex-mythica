@@ -96,6 +96,10 @@ Build is viable. **Critical mitigations to enforce, no exceptions:**
 4. **Cache bump discipline** — sw.js CACHE bumped every push.
 5. **No live Python exec in browser** — out of scope for v1.
 
+## Handoffs
+
+- [[projects/codex-mythica/HANDOFF-2026-05-11|Codex Mythica — Build Handoff (2026-05-11)]] — post-build handoff after Phase A.2 ship.
+
 ## Handoff plan (Eric reviews tonight)
 
 When Eric returns:

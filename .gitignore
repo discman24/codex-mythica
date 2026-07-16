@@ -1,4 +1,9 @@
 .vercel
 .DS_Store
 node_modules
-build/
+
+# build/ is NOT ignored — despite the name it holds the SOURCE, not the output.
+# public/index.html is generated from build/_shell.html by replacing the
+# /*__CURRICULUM__*/ marker with build/_curriculum.js, which is itself
+# cat(_header.js, _codex_1..6.js, _footer.js). Ignoring build/ leaves the
+# editable source on one Mac while only the inlined artifact reaches the remote.
